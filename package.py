@@ -1,4 +1,10 @@
 import json,zipfile,pathlib
+
+def add(z,name,file):
+ info=zipfile.ZipInfo(name)
+ info.compress_type=zipfile.ZIP_DEFLATED
+ z.writestr(info,file.read_bytes())
+
 for folder,kind in [('remote','workspace'),('local','ui')]:
  name='mintdesk-'+folder
  cmd='mintdesk.receive' if folder=='local' else 'mintdesk.testRemote'
@@ -21,7 +27,8 @@ for folder,kind in [('remote','workspace'),('local','ui')]:
   p['bundledRemote']=dict(version=json.loads(pathlib.Path('remote/package.json').read_text())['version'],sha256=hashlib.sha256(remote.read_bytes()).hexdigest())
  pathlib.Path(folder,'package.json').write_text(json.dumps(p,ensure_ascii=False,indent=2))
  with zipfile.ZipFile('dist/'+name+'.vsix','w',8) as z:
-  for f in pathlib.Path(folder).glob('*.*'):z.write(f,'extension/'+f.name)
-  if folder=='local': z.write(remote,'extension/mintdesk-remote.vsix')
-  z.writestr('[Content_Types].xml','<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="vsix" ContentType="application/octet-stream"/><Default Extension="json" ContentType="application/json"/><Default Extension="js" ContentType="application/javascript"/><Default Extension="vsixmanifest" ContentType="text/xml"/></Types>')
-  z.writestr('extension.vsixmanifest',f'''<PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011"><Metadata><Identity Language="en-US" Id="{name}" Version="{version}" Publisher="mintdesk"/><DisplayName>MintDesk {folder}</DisplayName><Description>MintDesk notifications</Description><Properties><Property Id="Microsoft.VisualStudio.Code.Engine" Value="{engine}"/><Property Id="Microsoft.VisualStudio.Code.ExtensionKind" Value="{kind}"/></Properties></Metadata><Installation><InstallationTarget Id="Microsoft.VisualStudio.Code"/></Installation><Dependencies/><Assets><Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true"/></Assets></PackageManifest>''')
+  for f in sorted(pathlib.Path(folder).glob('*.*')):
+   if f.suffix=='.js' or f.name=='package.json': add(z,'extension/'+f.name,f)
+  if folder=='local': add(z,'extension/mintdesk-remote.vsix',remote)
+  z.writestr(zipfile.ZipInfo('[Content_Types].xml'),'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="vsix" ContentType="application/octet-stream"/><Default Extension="json" ContentType="application/json"/><Default Extension="js" ContentType="application/javascript"/><Default Extension="vsixmanifest" ContentType="text/xml"/></Types>')
+  z.writestr(zipfile.ZipInfo('extension.vsixmanifest'),f'''<PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011"><Metadata><Identity Language="en-US" Id="{name}" Version="{version}" Publisher="mintdesk"/><DisplayName>MintDesk {folder}</DisplayName><Description>MintDesk notifications</Description><Properties><Property Id="Microsoft.VisualStudio.Code.Engine" Value="{engine}"/><Property Id="Microsoft.VisualStudio.Code.ExtensionKind" Value="{kind}"/></Properties></Metadata><Installation><InstallationTarget Id="Microsoft.VisualStudio.Code"/></Installation><Dependencies/><Assets><Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true"/></Assets></PackageManifest>''')
