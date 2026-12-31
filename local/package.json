@@ -1,0 +1,57 @@
+{
+  "name": "mintdesk-local",
+  "displayName": "MintDesk Local",
+  "version": "0.3.0",
+  "publisher": "mintdesk",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "extensionKind": [
+    "ui"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onCommand:mintdesk.receive"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "mintdesk.receive",
+        "title": "MintDesk: 接收通知"
+      },
+      {
+        "command": "mintdesk.checkRemote",
+        "title": "MintDesk: 检查并更新 Remote",
+        "enablement": "remoteName == ssh-remote && isWorkspaceTrusted"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "mintdesk.receive",
+          "when": "false"
+        },
+        {
+          "command": "mintdesk.checkRemote",
+          "when": "remoteName == ssh-remote"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "MintDesk",
+      "properties": {
+        "mintdesk.autoInstallRemote": {
+          "type": "boolean",
+          "scope": "application",
+          "default": true,
+          "description": "连接受信任的 SSH 窗口时自动安装或升级 MintDesk Remote。"
+        }
+      }
+    }
+  },
+  "bundledRemote": {
+    "version": "0.4.0",
+    "sha256": "fc43069a186e1b8f94516326dd5dc8fb53d60c58e438b8391dbec11a8da1b626"
+  }
+}

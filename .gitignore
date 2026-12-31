@@ -1,0 +1,9 @@
+.cache/
+dist/
+releases/
+Assets/
+.DS_Store
+__pycache__/
+*.dmg
+*.vsix
+.env*

@@ -1,0 +1,48 @@
+{
+  "name": "mintdesk-remote",
+  "displayName": "MintDesk Remote",
+  "version": "0.4.0",
+  "publisher": "mintdesk",
+  "engines": {
+    "vscode": "^1.93.0"
+  },
+  "extensionKind": [
+    "workspace"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onCommand:mintdesk.testRemote"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "mintdesk.testRemote",
+        "title": "MintDesk: 测试远程通知"
+      },
+      {
+        "command": "mintdesk.remoteVersion",
+        "title": "MintDesk: 查询 Remote 版本"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "mintdesk.remoteVersion",
+          "when": "false"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "MintDesk",
+      "properties": {
+        "mintdesk.taskName": {
+          "type": "string",
+          "default": "",
+          "scope": "window",
+          "description": "远程任务名，留空时从窗口标题获取。"
+        }
+      }
+    }
+  }
+}
